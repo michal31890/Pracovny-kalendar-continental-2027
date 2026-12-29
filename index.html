@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Pracovný kalendár Continental</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef1f4; --surface:#ffffff; --surface2:#f7f9fb; --ink:#141a21; --muted:#5d6a76;
+    --line:#d9e0e7; --accent:#ff7a00; --accent-ink:#2b1400; --dark:#151a20; --dark2:#20262f;
+    --c1:#ffd23f; --c1-ink:#3a2a00;
+    --c2:#ff8a2a; --c2-ink:#2b1400;
+    --c3:#223a6b; --c3-ink:#ffffff;
+    --coff:#dff2e3; --coff-ink:#22613a;
+    --csv:#2563eb; --csv-ink:#ffffff;
+    --ccd:#d6337a; --ccd-ink:#ffffff;
+    --cx:#7c3aed; --cx-ink:#ffffff;
+    --shadow:0 10px 28px rgba(20,26,33,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1217; --surface:#1a2028; --surface2:#222a34; --ink:#f2f5f8; --muted:#a7b3bf;
+      --line:#313c47; --dark:#05080b; --dark2:#141a21;
+      --coff:#1d3a28; --coff-ink:#a9dfba;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* ---------- app ---------- */
+  .app{max-width:980px;margin:0 auto;padding:16px 14px 36px}
+  @media(min-width:720px){.app{padding:26px 24px 48px}}
+
+  .hero{
+    background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 78%);
+    color:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);
+    border-top:6px solid var(--accent);
+  }
+  .hero-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+  .hero-top>div:first-child{flex:1;min-width:0}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffb26b;margin:0 0 4px}
+  .hero h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:38px;line-height:1;margin:0;font-weight:700;letter-spacing:.01em}
+  .hero h1 .shift-letter{color:var(--accent)}
+  .hero-sub{margin:7px 0 0;color:#c6d0da;font-size:15px}
+  .year-badge{flex:none;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 14px}
+  .year-badge b{display:block;font-size:24px;line-height:1}
+  .year-badge span{font-size:12px;color:#c6d0da;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+  @media(min-width:720px){.panel{padding:20px}}
+  .panel h2{margin:0 0 12px;font-size:19px}
+
+  .shift-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .shift-btn{
+    min-height:58px;border:2px solid var(--line);background:var(--surface2);border-radius:14px;
+    font-size:24px;font-weight:800;padding:6px 2px 4px;line-height:1;position:relative;
+  }
+  .shift-btn small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .shift-btn[aria-pressed="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .shift-btn[aria-pressed="true"] small{color:#ffb26b}
+  @media (prefers-color-scheme: dark){
+    .shift-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    .shift-btn[aria-pressed="true"] small{color:var(--accent-ink)}
+  }
+
+  .month-nav{display:flex;align-items:center;gap:8px;margin-top:18px}
+  .nav-btn{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-size:26px;font-weight:700;line-height:1}
+  .nav-btn:disabled{opacity:.35;cursor:default}
+  .month-title{flex:1;text-align:center;min-width:0}
+  .month-title b{display:block;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:32px;line-height:1}
+  .month-title span{font-size:13px;color:var(--muted);font-weight:600}
+  @media(max-width:430px){.month-title b{font-size:28px;white-space:nowrap}.hero h1{font-size:34px}.year-badge{padding:8px 10px}.year-badge b{font-size:20px}}
+
+  .month-pills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}
+  .month-pill{min-height:40px;border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-weight:700;font-size:14px;padding:0 2px}
+  .month-pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+  .weekdays,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .weekdays{margin-top:16px}
+  .weekdays div{text-align:center;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+  .weekdays .we{color:#c22e2e}
+  @media (prefers-color-scheme: dark){.weekdays .we{color:#ff8a8a}}
+  .grid{margin-top:6px}
+  .day{
+    border:0;border-radius:13px;min-height:92px;padding:6px 2px 5px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-width:0;overflow:hidden;
+  }
+  @media(min-width:720px){.day{min-height:112px;border-radius:16px;padding:9px 4px 8px}}
+  @media(max-width:380px){.day{min-height:88px}.weekdays,.grid{gap:4px}}
+  .day .dnum{align-self:flex-start;margin-left:7px;font-size:21px;font-weight:800;opacity:1;line-height:1}
+  .day .dcode{font-size:17px;font-weight:800;line-height:1}
+  .day .dcode.small{font-size:13px}
+  .day .dlab{font-size:9.5px;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:0;white-space:nowrap;max-width:100%}
+  @media(min-width:720px){.day .dcode{font-size:20px}.day .dcode.small{font-size:15px}.day .dlab{font-size:12px}.day .dnum{font-size:27px;margin-left:10px}}
+  .day.blank{background:transparent;pointer-events:none}
+  .day.today{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--accent)}
+  .day.selected{box-shadow:inset 0 0 0 3px var(--ink)}
+  .day.today.selected{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px var(--accent)}
+  .day .today-dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+  .shift-bottom{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px 2px;border-radius:9px}
+  .shift-code-row{display:flex;align-items:center;justify-content:center;gap:3px;line-height:1;max-width:100%}
+  .day.h12 .shift-bottom{background:#141a21;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .h12-tag{background:#ffd23f;color:#141a21;font-size:8px;font-weight:800;border-radius:999px;padding:2px 3px;line-height:1;white-space:nowrap}
+  @media(min-width:720px){.shift-bottom{padding:5px 2px 4px;border-radius:11px}.h12-tag{font-size:10px;padding:2px 5px}}
+  @media(max-width:380px){.day .dcode{font-size:15px}.h12-tag{font-size:7.5px;padding:2px}}
+
+  .t1{background:var(--c1);color:var(--c1-ink)}
+  .t2{background:var(--c2);color:var(--c2-ink)}
+  .t3{background:var(--c3);color:var(--c3-ink)}
+  .t- {background:var(--coff);color:var(--coff-ink)}
+  .tS{background:var(--csv);color:var(--csv-ink)}
+  .tC{background:var(--ccd);color:var(--ccd-ink)}
+  .tX{background:var(--cx);color:var(--cx-ink)}
+  .pay-slot{height:16px;margin-top:3px;display:flex;align-items:center;justify-content:center;width:100%}
+  .pay-tag{background:#ff7a00;color:#2b1400;font-size:9px;font-weight:800;letter-spacing:0;border-radius:999px;padding:2px 4px;line-height:1.2;white-space:nowrap;box-shadow:inset 0 0 0 1.5px rgba(43,20,0,.35)}
+  @media(min-width:720px){.pay-tag{font-size:11px;padding:3px 8px}}
+  .day.payday{box-shadow:inset 0 0 0 3px #ff7a00}
+  .day.payday.selected,.day.payday.today{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px #ff7a00}
+  .pay-pill{display:inline-block;background:#ff7a00;color:#2b1400;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:6px;font-size:13px;white-space:nowrap}
+  .swatch.pay{background:#ff7a00;color:#2b1400;font-size:17px}
+  .swatch.h12{background:#141a21;color:#ffd23f;font-size:13px}
+
+  .legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+  @media(min-width:620px){.legend{grid-template-columns:repeat(3,1fr)}}
+  .legend-item{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;min-height:48px}
+  .swatch{flex:none;width:38px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .swatch.small{font-size:11px}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(min-width:620px){.stats{grid-template-columns:repeat(6,1fr)}}
+  .stat{border-radius:14px;padding:11px 6px;text-align:center}
+  .stat b{display:block;font-size:27px;line-height:1}
+  .stat span{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-top:5px;line-height:1.15}
+
+  .detail-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .detail-badge{flex:none;width:72px;height:72px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+  .detail-badge .code{font-size:32px;line-height:1}
+  .detail-badge .lab{font-size:11px;text-transform:uppercase;margin-top:3px}
+  .detail-head h2{margin:0;font-size:23px;line-height:1.2}
+  .detail-head p{margin:4px 0 0;color:var(--muted);font-size:15px}
+  .all-shifts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .all-shift{border-radius:14px;padding:10px 4px;text-align:center;border:2px solid transparent}
+  .all-shift.mine{border-color:var(--ink)}
+  .all-shift .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+  .all-shift .what{font-size:24px;font-weight:800;line-height:1.15}
+  .all-shift .what.small{font-size:16px;padding:4px 0}
+  .all-shift .lab{font-size:11px;font-weight:700;text-transform:uppercase}
+
+  .upcoming{display:flex;flex-direction:column}
+  .up-row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;
+    border-bottom:1px solid var(--line);padding:10px 2px;min-height:56px;
+  }
+  .up-row:last-child{border-bottom:0}
+  .up-date{flex:1;min-width:0}
+  .up-date b{display:block;font-size:16px}
+  .up-date span{font-size:13px;color:var(--muted)}
+  .up-pill{flex:none;min-width:104px;text-align:center;border-radius:999px;padding:8px 10px;font-weight:800;font-size:14px}
+  @media(max-width:430px){.up-pill{min-width:92px;font-size:13px}}
+
+  .foot{margin:16px 4px 0;color:var(--muted);font-size:13.5px;line-height:1.55;text-align:center}
+
+  /* ---------- widget ---------- */
+  .widget{display:none}
+  html[data-hatch-view="widget"] .app{display:none}
+  html[data-hatch-view="widget"] body{background:transparent;padding:0}
+  html[data-hatch-view="widget"] .widget{
+    display:flex;flex-direction:column;height:100dvh;padding:16px 12px 12px;color:var(--ink);
+    font-family:"Barlow",system-ui,sans-serif;overflow:hidden;
+  }
+  .w-inner{padding:0 12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .w-k{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0}
+  .w-title{font-size:16px;font-weight:700;line-height:22px;margin:0}
+  .w-main{display:flex;gap:12px;align-items:center}
+  .w-badge{flex:none;width:64px;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+  .w-badge .code{font-size:30px;line-height:34px}
+  .w-badge .lab{font-size:11px;text-transform:uppercase;line-height:13px}
+  .w-value{font-size:22px;line-height:28px;font-weight:600;margin:0}
+  .w-sub{font-size:13px;line-height:18px;color:var(--muted);margin:2px 0 0}
+  .w-strip{display:none;gap:6px;margin-top:4px}
+  .w-day{flex:1;border-radius:12px;padding:7px 2px;text-align:center;font-weight:800}
+  .w-day span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;opacity:.85}
+  .w-day b{display:block;font-size:18px;line-height:22px}
+  .w-list{display:none;flex-direction:column;gap:6px;margin-top:2px}
+  .w-row{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px}
+  .w-row .wd{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w-row .wp{flex:none;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+  html[data-hatch-size="medium"] .w-strip{display:flex}
+  html[data-hatch-size="large"] .w-strip{display:flex}
+  html[data-hatch-size="large"] .w-list{display:flex}
+  html[data-hatch-size="large"] .w-badge{width:72px;height:72px}
+  html[data-hatch-size="large"] .w-badge .code{font-size:36px;line-height:40px}
+  html[data-hatch-size="large"] .w-value{font-size:30px;line-height:34px;font-weight:500}
+  html[data-hatch-size="small"] .w-inner{padding:0 6px;gap:6px;text-align:center;align-items:center}
+  html[data-hatch-size="small"] .w-main{flex-direction:column;gap:6px}
+  html[data-hatch-size="small"] .w-badge{width:52px;height:52px;border-radius:15px}
+  html[data-hatch-size="small"] .w-badge .code{font-size:26px;line-height:28px}
+  html[data-hatch-size="small"] .w-value{font-size:19px;line-height:22px;white-space:nowrap}
+  html[data-hatch-size="small"] .w-sub{font-size:12.5px;line-height:16px;white-space:nowrap}
+  html[data-hatch-size="watch"] .w-inner,html[data-hatch-size="watch_round"] .w-inner{padding:0 16px;text-align:center;align-items:center}
+  html[data-hatch-size="watch"] .w-main,html[data-hatch-size="watch_round"] .w-main{flex-direction:column;gap:6px}
+  html[data-hatch-size="watch"] .w-title,html[data-hatch-size="watch_round"] .w-title{display:none}
+  html[data-hatch-size="watch_round"] .widget{padding:28px 18px}
+</style>
+</head>
+<body>
+
+<section class="widget" aria-label="Zmena C">
+  <div class="w-inner" id="widgetInner"></div>
+</section>
+
+<main class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">Continental · PLT_CTS</p>
+        <h1>Zmena <span class="shift-letter" id="heroShift">C</span></h1>
+        <p class="hero-sub">Pracovný kalendár vrátane liniek RW a Hurikán</p>
+      </div>
+      <div class="year-badge"><b>2027</b><span>celý rok</span></div>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Kalendár">
+    <h2>Vyber si zmenu</h2>
+    <div class="shift-picker" id="shiftPicker" role="group" aria-label="Pracovná zmena"></div>
+
+    <div class="month-nav">
+      <button class="nav-btn" id="prevMonth" aria-label="Predchádzajúci mesiac">‹</button>
+      <div class="month-title"><b id="monthName"></b><span id="monthSub"></span></div>
+      <button class="nav-btn" id="nextMonth" aria-label="Nasledujúci mesiac">›</button>
+    </div>
+
+    <div class="month-pills" id="monthPills" aria-label="Mesiace"></div>
+
+    <div class="weekdays" aria-hidden="true">
+      <div>Po</div><div>Ut</div><div>St</div><div>Št</div><div>Pi</div><div class="we">So</div><div class="we">Ne</div>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <div class="legend" id="legend" aria-label="Legenda"></div>
+  </section>
+
+  <section class="panel" aria-label="Súhrn mesiaca">
+    <h2 id="statsTitle">Súhrn mesiaca</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+
+  <p class="foot">Platný od 1. 1. 2027 do 31. 12. 2027 · 3-zmenný režim, 4 pracovné zmeny A, B, C, D.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  /* Data transcribed from the paper calendar PLT_CTS 2027.
+     One string per shift per month, one character per day:
+     1 ranná, 2 poobedná, 3 nočná, - voľno, S = SV sviatok,
+     C = CD celofiremná odstávka, X = CD/NP. */
+  var DATA = {
+    A:["---22S22--1111333----1113333---","22222--1111333----1113333---","22222--1111333----1113333---S22","22--1111333----1113333---22222","--11113S3----1113333---22222--1","111333----1113333---22222--111","1333----1113333---CCCCC--111133","3----1113333---22222--111133S--","--1113333---22S22--1111333----","1113333---22222--1111333----111","S333---22222--1111333----11133","33---22222--1111333----SSSCCCC-"],
+    B:["SCC----1113333---22222--1111333","----1113333---22222--1111333","----1113333---22222--1111SCC---","-1113333---22222--1111333----1","S23333---22222--1111333----1113","333---22222--1111333----111333","3---S2222--11113XC----CCC3333--","-22222--1111333----1113333---22","222--1111333----1113333---2222","2--1111333----1113333---22222--","S111333----1113333---22222--11","11333----1113333---22XCS--CCCCC"],
+    C:["S--11S1333----1113333---22222--","1111333----1113333---22222--","1111333----1113333---2222S--S11","1333----1113333---22222--11113","S3----1S23333---22222--1111333-","---1113333---22222--1111333---","-111S333---22222--CCCCCCC----11","13333---22222--1111333----11S33","33---22222--11S1333----1113333","---22222--1111333----1113333---","S2222--1111333----1113333---22","222--1111333----11133XC---CCCCC"],
+    D:["SCC33S3---22222--1111333----111","3333---22222--1111333----111","3333---22222--1111333----SCCS33","3---22222--1111333----1113333-","--22222--1111333----1113333---2","2222--1111333----1113333---222","22--S111333----1XCCCCCC--22222-","-1111333----1113333---22222--11","11333----11133S3---22222--1111","333----1113333---22222--1111333","----1113333---22222--1111333--","--1113333---22222--11CCSSS----C"]
+  };
+  var INFO = {
+    "1":{code:"R",label:"Ranná",short:"Ranná",cls:"t1"},
+    "2":{code:"P",label:"Poobedná",short:"Poob.",cls:"t2"},
+    "3":{code:"N",label:"Nočná",short:"Nočná",cls:"t3"},
+    "-":{code:"–",label:"Voľno",short:"Voľno",cls:"t-"},
+    "S":{code:"SV",label:"Sviatok",short:"Sviatok",cls:"tS"},
+    "C":{code:"CD",label:"Odstávka",short:"Odstávka",cell:"Odst.",cls:"tC"},
+    "X":{code:"CD/NP",label:"Odstávka",short:"Odstávka",cell:"Odst.",cls:"tX"}
+  };
+  var MONTHS = ["Január","Február","Marec","Apríl","Máj","Jún","Júl","August","September","Október","November","December"];
+  var MONTHS_GEN = ["januára","februára","marca","apríla","mája","júna","júla","augusta","septembra","októbra","novembra","decembra"];
+  var MONTHS_SHORT = ["Jan","Feb","Mar","Apr","Máj","Jún","Júl","Aug","Sep","Okt","Nov","Dec"];
+  var DAYS = ["nedeľa","pondelok","utorok","streda","štvrtok","piatok","sobota"];
+  var DAYS_SHORT = ["Ne","Po","Ut","St","Št","Pi","So"];
+  var YEAR = 2027;
+  /* Orange cells in the paper calendar header = payday (výplata), one per month. */
+  var PAYDAYS = {"0-11":1,"1-5":1,"2-5":1,"3-7":1,"4-7":1,"5-7":1,"6-8":1,"7-6":1,"8-7":1,"9-7":1,"10-8":1,"11-7":1};
+  function isPayday(m,d){ return !!PAYDAYS[m+"-"+d]; }
+  /* Saturday working shifts (R or N) are 12-hour shifts. */
+  function is12h(m,d,c){ return dateOf(m,d).getDay()===6 && (c==="1"||c==="3"); }
+
+  function daysInMonth(m){ return new Date(YEAR, m+1, 0).getDate(); }
+  function codeAt(shift, m, d){ return DATA[shift][m].charAt(d-1); }
+  function dateOf(m,d){ return new Date(YEAR, m, d); }
+  function fmtDate(m,d){ return DAYS[dateOf(m,d).getDay()] + " " + d + ". " + MONTHS_GEN[m] + " " + YEAR; }
+  function fmtShort(m,d){ return DAYS_SHORT[dateOf(m,d).getDay()] + " " + d + ". " + (m+1) + "."; }
+  function isWork(c){ return c==="1"||c==="2"||c==="3"; }
+
+  var now = new Date();
+  var todayInYear = now.getFullYear()===YEAR;
+  var beforeYear = now < new Date(YEAR,0,1);
+  var afterYear = now > new Date(YEAR,11,31,23,59,59);
+
+  var shift = "C";
+  var month = todayInYear ? now.getMonth() : (beforeYear ? 0 : 11);
+  var sel = todayInYear ? {m:now.getMonth(), d:now.getDate()} : (beforeYear ? {m:0,d:1} : {m:11,d:31});
+
+  /* first work day on/after a given date, for a shift */
+  function nextWork(sh, fromDate){
+    var start = new Date(YEAR,0,1);
+    var cur = fromDate > start ? new Date(fromDate.getFullYear(),fromDate.getMonth(),fromDate.getDate()) : start;
+    var end = new Date(YEAR,11,31);
+    while(cur <= end){
+      var c = codeAt(sh, cur.getMonth(), cur.getDate());
+      if(isWork(c)) return {m:cur.getMonth(), d:cur.getDate(), c:c, date:new Date(cur)};
+      cur.setDate(cur.getDate()+1);
+    }
+    return null;
+  }
+  function relLabel(date){
+    var t = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var diff = Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate()) - t)/86400000);
+    if(diff===0) return "dnes";
+    if(diff===1) return "zajtra";
+    if(diff>1) return "o " + diff + (diff<5 ? " dni" : " dní");
+    return fmtShort(date.getMonth(), date.getDate());
+  }
+
+  function badgeHTML(c, cls){
+    var i = INFO[c];
+    return '<div class="'+cls+' '+i.cls+'"><span class="code">'+i.code+'</span><span class="lab">'+i.short+'</span></div>';
+  }
+
+  /* ---------- widget (always Michal's shift C) ---------- */
+  function renderWidget(){
+    var el = document.getElementById("widgetInner");
+    if(!el) return;
+    var todayCode = todayInYear ? codeAt("C", now.getMonth(), now.getDate()) : null;
+    var nw = nextWork("C", now);
+    var head, main, sub, badgeCode;
+    if(todayInYear && isWork(todayCode)){
+      head = "Dnes · zmena C";
+      badgeCode = todayCode;
+      main = INFO[todayCode].label + " zmena";
+      sub = DAYS[now.getDay()] + " " + now.getDate() + ". " + (now.getMonth()+1) + ". " + YEAR;
+    } else if(nw){
+      head = todayInYear ? "Zmena C · dnes " + INFO[todayCode].label.toLowerCase() : "Zmena C · najbližšia";
+      badgeCode = nw.c;
+      main = INFO[nw.c].label + " " + relLabel(nw.date);
+      sub = DAYS[nw.date.getDay()] + " " + nw.d + ". " + (nw.m+1) + ". " + YEAR;
+    } else {
+      head = "Zmena C";
+      badgeCode = "-";
+      main = "Kalendár 2027 skončil";
+      sub = "PLT_CTS";
+    }
+    /* next 5 days strip from today (or Jan 1) */
+    var strip = "", list = "";
+    var cur = beforeYear ? new Date(YEAR,0,1) : new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    for(var i=0;i<5;i++){
+      var d = new Date(cur); d.setDate(d.getDate()+i);
+      if(d.getFullYear()!==YEAR) break;
+      var c = codeAt("C", d.getMonth(), d.getDate());
+      var h12w = is12h(d.getMonth(), d.getDate(), c);
+      strip += '<div class="w-day '+INFO[c].cls+'"><span>'+DAYS_SHORT[d.getDay()]+' '+d.getDate()+'.'+(isPayday(d.getMonth(),d.getDate())?' €':'')+(h12w?' 12h':'')+'</span><b>'+INFO[c].code+'</b></div>';
+      list += '<div class="w-row"><span class="wd">'+fmtShort(d.getMonth(),d.getDate())+' · '+DAYS[d.getDay()]+(h12w?' · 12-hodinová':'')+(isPayday(d.getMonth(),d.getDate())?' · € výplata':'')+'</span><span class="wp '+INFO[c].cls+'">'+INFO[c].code+' '+INFO[c].short+'</span></div>';
+    }
+    el.innerHTML =
+      '<p class="w-k">'+head+'</p>' +
+      '<div class="w-main">' + badgeHTML(badgeCode,"w-badge") +
+        '<div><p class="w-value">'+main+'</p><p class="w-sub">'+sub+'</p></div></div>' +
+      '<div class="w-strip">'+strip+'</div>' +
+      '<div class="w-list">'+list+'</div>';
+  }
+
+  /* ---------- app ---------- */
+  function renderSummary(){
+    document.getElementById("heroShift").textContent = shift;
+  }
+
+  function renderPicker(){
+    var html = "";
+    ["A","B","C","D"].forEach(function(s){
+      html += '<button class="shift-btn" data-shift="'+s+'" aria-pressed="'+(s===shift)+'">'+s+
+        '<small>zmena '+s+'</small></button>';
+    });
+    document.getElementById("shiftPicker").innerHTML = html;
+    var pills = "";
+    MONTHS_SHORT.forEach(function(name,i){
+      pills += '<button class="month-pill" data-month="'+i+'" aria-pressed="'+(i===month)+'">'+name+'</button>';
+    });
+    document.getElementById("monthPills").innerHTML = pills;
+  }
+
+  function renderCalendar(){
+    document.getElementById("monthName").textContent = MONTHS[month];
+    document.getElementById("monthSub").textContent = YEAR;
+    document.getElementById("prevMonth").disabled = month===0;
+    document.getElementById("nextMonth").disabled = month===11;
+
+    var first = dateOf(month,1);
+    var offset = (first.getDay()+6)%7; /* Monday first */
+    var html = "";
+    for(var i=0;i<offset;i++) html += '<div class="day blank"></div>';
+    for(var d=1; d<=daysInMonth(month); d++){
+      var c = codeAt(shift, month, d), info = INFO[c];
+      var isToday = todayInYear && now.getMonth()===month && now.getDate()===d;
+      var isSel = sel.m===month && sel.d===d;
+      var pay = isPayday(month,d);
+      var h12 = is12h(month,d,c);
+      html += '<button class="day '+info.cls+(isToday?" today":"")+(isSel?" selected":"")+(pay?" payday":"")+(h12?" h12":"")+'" data-day="'+d+'" '+
+        'aria-label="'+fmtDate(month,d)+', zmena '+shift+': '+info.label+(h12?", 12-hodinová zmena":"")+(pay?", výplata":"")+(isToday?", dnes":"")+'">'+
+        (isToday?'<span class="today-dot"></span>':'')+
+        '<span class="dnum">'+d+'</span>'+
+        '<span class="pay-slot">'+(pay?'<span class="pay-tag">Výplata</span>':'')+'</span>'+
+        '<span class="shift-bottom">'+
+          '<span class="shift-code-row"><span class="dcode'+(info.code.length>1?" small":"")+'">'+info.code+'</span>'+
+          (h12?'<span class="h12-tag">12h</span>':'')+'</span>'+
+          '<span class="dlab">'+(info.cell||info.short)+'</span>'+
+        '</span></button>';
+    }
+    document.getElementById("grid").innerHTML = html;
+  }
+
+  function renderLegend(){
+    var items = ["1","2","3","-","S","C"];
+    document.getElementById("legend").innerHTML = items.map(function(c){
+      var i = INFO[c];
+      var name = isWork(c) ? i.label + " zmena" : (c==="C" ? "Celofiremná odstávka" : i.label);
+      return '<div class="legend-item"><span class="swatch '+i.cls+(i.code.length>1?" small":"")+'">'+i.code+'</span>'+name+'</div>';
+    }).join("") +
+      '<div class="legend-item"><span class="swatch pay">€</span>Výplata</div>' +
+      '<div class="legend-item"><span class="swatch h12">12h</span>Sobota R/N = 12-hodinová zmena</div>';
+  }
+
+  function renderStats(){
+    var counts = {"1":0,"2":0,"3":0,"-":0,"S":0,"C":0,"X":0};
+    for(var d=1; d<=daysInMonth(month); d++) counts[codeAt(shift,month,d)]++;
+    document.getElementById("statsTitle").textContent =
+      MONTHS[month] + " " + YEAR + " · zmena " + shift + " v číslach";
+    var defs = [
+      ["1",counts["1"],"ranných"],["2",counts["2"],"poobedných"],["3",counts["3"],"nočných"],
+      ["-",counts["-"],"voľných dní"],["S",counts["S"],"sviatkov"],
+      ["C",counts["C"]+counts["X"],"odstávok"]
+    ];
+    document.getElementById("stats").innerHTML = defs.map(function(x){
+      return '<div class="stat '+INFO[x[0]].cls+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></div>';
+    }).join("");
+  }
+
+
+
+  function renderAll(){
+    renderSummary(); renderPicker(); renderCalendar(); renderStats();
+  }
+
+  document.getElementById("shiftPicker").addEventListener("click", function(e){
+    var b = e.target.closest("[data-shift]"); if(!b) return;
+    shift = b.getAttribute("data-shift"); renderAll();
+  });
+  document.getElementById("monthPills").addEventListener("click", function(e){
+    var b = e.target.closest("[data-month]"); if(!b) return;
+    month = parseInt(b.getAttribute("data-month"),10); renderAll();
+  });
+  document.getElementById("prevMonth").addEventListener("click", function(){ if(month>0){month--; renderAll();} });
+  document.getElementById("nextMonth").addEventListener("click", function(){ if(month<11){month++; renderAll();} });
+  document.getElementById("grid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-day]"); if(!b) return;
+    sel = {m:month, d:parseInt(b.getAttribute("data-day"),10)};
+    renderCalendar();
+  });
+
+  renderLegend();
+  renderAll();
+  renderWidget();
+})();
+</script>
+</body>
+</html>
