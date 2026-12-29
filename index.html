@@ -565,5 +565,13 @@ document.getElementById("shareBtn").addEventListener("click", async () => {
   catch (e) { prompt("Skopíruj odkaz:", data.url); }
 });
 </script>
+<div id="iosHint" hidden style="position:fixed;left:16px;right:110px;bottom:18px;z-index:9998;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:16px;padding:10px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)">📱 Na iPhone nainštaluješ cez <b>Zdieľať → Pridať na plochu</b></div>
+<script>
+(function(){
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  if (isIOS && !standalone) document.getElementById("iosHint").hidden = false;
+})();
+</script>
 </body>
 </html>
