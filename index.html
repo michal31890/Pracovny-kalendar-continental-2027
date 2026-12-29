@@ -513,7 +513,7 @@
   renderWidget();
 })();
 </script>
-<button id="installBtn" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#f97316;color:#111827;border:0;border-radius:999px;padding:14px 22px;font:700 16px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">📲 Inštalovať apku</button>
+<button id="installBtn" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:9999;background:#f97316;color:#111827;border:0;border-radius:999px;padding:14px 22px;font:700 16px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">📲 Inštalovať apku</button>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
@@ -533,6 +533,15 @@ installBtn.addEventListener("click", async () => {
   installBtn.hidden = true;
 });
 window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
+</script>
+<button id="shareBtn" style="position:fixed;right:16px;bottom:18px;z-index:9999;background:#1f2937;color:#f9fafb;border:1px solid #4b5563;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">🔗 Zdieľať</button>
+<script>
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const data = { title: "Pracovný kalendár Continental 2027", text: "Pracovný kalendár Continental 2027 – otvor a nainštaluj si apku:", url: location.href };
+  if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(data.url); alert("Odkaz skopírovaný, môžeš ho vložiť do správy."); }
+  catch (e) { prompt("Skopíruj odkaz:", data.url); }
+});
 </script>
 </body>
 </html>
