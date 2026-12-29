@@ -1,0 +1,25 @@
+{
+  "name": "Pracovný kalendár Continental 2027",
+  "short_name": "Kalendár 2027",
+  "description": "Pracovný kalendár Continental PLT_CTS 2027 – zmeny A-D, R/P/N, výplata",
+  "lang": "sk",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -237,6 +237,14 @@
   html[data-hatch-size="watch"] .w-title,html[data-hatch-size="watch_round"] .w-title{display:none}
   html[data-hatch-size="watch_round"] .widget{padding:28px 18px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalendár 2027">
 </head>
 <body>
 
@@ -504,6 +512,27 @@
   renderAll();
   renderWidget();
 })();
+</script>
+<button id="installBtn" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#f97316;color:#111827;border:0;border-radius:999px;padding:14px 22px;font:700 16px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">📲 Inštalovať apku</button>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+let deferredInstall = null;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  installBtn.hidden = false;
+});
+installBtn.addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice.catch(() => {});
+  deferredInstall = null;
+  installBtn.hidden = true;
+});
+window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
 </script>
 </body>
 </html>
