@@ -161,6 +161,17 @@
   .swatch{flex:none;width:38px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
   .swatch.small{font-size:11px}
 
+  .fpc-row{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:var(--dark);color:#fff;border-radius:14px;padding:13px 15px;margin-bottom:12px;
+  }
+  .fpc-label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c6d0da;line-height:1.25}
+  .fpc-value{flex:none;font-size:28px;font-weight:800;line-height:1;white-space:nowrap}
+  .fpc-value .fpc-code{color:var(--accent)}
+  @media(max-width:430px){
+    .fpc-row{align-items:flex-start;flex-direction:column;gap:5px}
+    .fpc-value{font-size:30px}
+  }
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   @media(min-width:620px){.stats{grid-template-columns:repeat(6,1fr)}}
   .stat{border-radius:14px;padding:11px 6px;text-align:center}
@@ -286,6 +297,10 @@
 
   <section class="panel" aria-label="Súhrn mesiaca">
     <h2 id="statsTitle">Súhrn mesiaca</h2>
+    <div class="fpc-row">
+      <span class="fpc-label">Fond pracovného času</span>
+      <span class="fpc-value"><span class="fpc-code">FPČ:</span> <span id="fpcHours">157,5 hod.</span></span>
+    </div>
     <div class="stats" id="stats"></div>
   </section>
 
@@ -324,6 +339,13 @@
   /* Orange cells in the paper calendar header = payday (výplata), one per month. */
   var PAYDAYS = {"0-11":1,"1-5":1,"2-5":1,"3-7":1,"4-7":1,"5-7":1,"6-8":1,"7-6":1,"8-7":1,"9-7":1,"10-8":1,"11-7":1};
   function isPayday(m,d){ return !!PAYDAYS[m+"-"+d]; }
+  /* FPČ hod. (Fond pracovného času) from the paper calendar, Jan–Dec per shift. */
+  var FPC_HOURS = {
+    A:[150.0,150.0,172.5,165.0,157.5,165.0,176.3,157.5,150.0,176.3,165.0,165.0],
+    B:[176.3,150.0,150.0,157.5,176.3,165.0,157.5,165.0,165.0,157.5,165.0,172.5],
+    C:[157.5,150.0,172.5,165.0,168.8,150.0,168.8,172.5,165.0,150.0,165.0,172.5],
+    D:[176.3,150.0,172.5,157.5,157.5,165.0,165.0,165.0,165.0,176.3,150.0,157.5]
+  };
   /* Saturday working shifts (R or N) are 12-hour shifts. */
   function is12h(m,d,c){ return dateOf(m,d).getDay()===6 && (c==="1"||c==="3"); }
 
@@ -476,6 +498,8 @@
     for(var d=1; d<=daysInMonth(month); d++) counts[codeAt(shift,month,d)]++;
     document.getElementById("statsTitle").textContent =
       MONTHS[month] + " " + YEAR + " · zmena " + shift + " v číslach";
+    document.getElementById("fpcHours").textContent =
+      FPC_HOURS[shift][month].toFixed(1).replace(".", ",") + " hod.";
     var defs = [
       ["1",counts["1"],"ranných"],["2",counts["2"],"poobedných"],["3",counts["3"],"nočných"],
       ["-",counts["-"],"voľných dní"],["S",counts["S"],"sviatkov"],
